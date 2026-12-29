@@ -61,7 +61,7 @@ Aucune protection n'est infaillible : garde une sauvegarde de tes projets import
 ## Installation
 
 1. Installe [Git](https://git-scm.com) et [Claude Code](https://code.claude.com). Pour connecter Claude Code à ton compte, ouvre PowerShell et lance `claude auth login`.
-2. Télécharge le fichier `.exe` de la [dernière version](https://github.com/ABDELAZIZ-Raken/T3-NKR/releases/latest).
+2. Télécharge le fichier `.exe` de la [dernière version](https://github.com/ABDELAZIZ-Raken/NKR-WorkGroup/releases/latest).
 3. Double-clique dessus pour installer NKR WorkGroup.
 4. Dans l'application, clique sur **Ajouter un projet** et choisis ton dossier. **Paramètres → Essentiel** indique quelles IA sont connectées.
 
@@ -77,8 +77,8 @@ Codex (ChatGPT) et Antigravity (Gemini) sont facultatifs. Pour une nouvelle vers
 **Construire l'installeur soi-même** (environ 10 minutes). Il faut aussi [Node.js](https://nodejs.org) et [Vite+](https://viteplus.dev), qui s'installe avec `irm https://vite.plus/ps1 | iex`. Dans une nouvelle fenêtre PowerShell :
 
 ```powershell
-git clone -c core.longpaths=true --depth 1 https://github.com/ABDELAZIZ-Raken/T3-NKR.git
-cd T3-NKR
+git clone -c core.longpaths=true --depth 1 https://github.com/ABDELAZIZ-Raken/NKR-WorkGroup.git
+cd NKR-WorkGroup
 vp install
 $env:NKR_DESKTOP_SKIP_RESOURCE_MONITOR = "true"
 vp run dist:desktop:win:x64

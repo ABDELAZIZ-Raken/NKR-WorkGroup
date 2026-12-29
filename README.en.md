@@ -57,7 +57,7 @@ No safeguard is perfect, so keep a backup of important projects.
 ## Installation
 
 1. Install [Git](https://git-scm.com) and [Claude Code](https://code.claude.com). To sign in to Claude Code, open PowerShell and run `claude auth login`.
-2. Download the `.exe` file from the [latest release](https://github.com/ABDELAZIZ-Raken/T3-NKR/releases/latest).
+2. Download the `.exe` file from the [latest release](https://github.com/ABDELAZIZ-Raken/NKR-WorkGroup/releases/latest).
 3. Double-click it to install NKR WorkGroup.
 4. In the app, click **Ajouter un projet** (add a project) and choose your folder. **Paramètres → Essentiel** shows which AIs are connected.
 
