@@ -18,18 +18,20 @@
 
 ## Deux relecteurs avant la première ligne de code
 
-Ici, la demande était d'ajouter un code promo à un panier. ChatGPT et Gemini ont trouvé la même faille dans le plan de Claude, avant qu'il commence à coder.
+Ici, la demande était d'ajouter un code promo à un panier. ChatGPT et Gemini ont repéré la même faille dans le plan de Claude : **taper `toString` à la place du code promo aurait rendu le total du panier incalculable.** Claude a changé son plan avant de coder, et des tests vérifient maintenant ce cas.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./nkr/images/discussion-dark.png">
-  <img src="./nkr/images/discussion-light.png" alt="Claude propose un plan, ChatGPT et Gemini font des remarques, puis la personne lance le code" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./nkr/images/demo-dark.gif">
+  <img src="./nkr/images/demo-light.gif" alt="Animation : Claude propose un plan, ChatGPT et Gemini signalent une faille, la personne lance le code, les tests passent, puis la personne met le code dans son projet" width="100%">
 </picture>
+
+<p align="center"><sub>Un vrai Conseil, raccourci et accéléré. Les IA ont travaillé environ 5 minutes.</sub></p>
 
 <br>
 
 ## Un résultat testé, que tu peux annuler
 
-Tu vois ce qui a changé et si les tests passent. Si le résultat ne te plaît pas, un clic le retire de ton projet.
+Tu vois ce qui a changé et si les tests passent. Si le résultat ne te plaît pas, le bouton « Annuler » le retire de ton projet. Si tu as modifié les mêmes lignes entre-temps, NKR refuse plutôt que d'écraser ton travail.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./nkr/images/resultat-dark.png">
@@ -58,9 +60,10 @@ Aucune protection n'est infaillible : garde une sauvegarde de tes projets import
 
 ## Installation
 
-1. Installe [Git](https://git-scm.com) et [Claude Code](https://code.claude.com), puis connecte Claude Code à ton compte.
+1. Installe [Git](https://git-scm.com) et [Claude Code](https://code.claude.com). Pour connecter Claude Code à ton compte, ouvre PowerShell et lance `claude auth login`.
 2. Télécharge le fichier `.exe` de la [dernière version](https://github.com/ABDELAZIZ-Raken/T3-NKR/releases/latest).
 3. Double-clique dessus pour installer NKR WorkGroup.
+4. Dans l'application, clique sur **Ajouter un projet** et choisis ton dossier. **Paramètres → Essentiel** indique quelles IA sont connectées.
 
 L'installeur n'est pas signé : Windows peut afficher un avertissement. Si tu l'as bien téléchargé depuis cette page, clique sur **Informations complémentaires**, puis **Exécuter quand même**.
 

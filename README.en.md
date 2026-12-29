@@ -14,18 +14,20 @@
 
 ## Two reviewers before the first line of code
 
-Here, the request was a promo code for a shopping cart. ChatGPT and Gemini found the same flaw in Claude's plan before it started coding.
+Here, the request was a promo code for a shopping cart. ChatGPT and Gemini found the same flaw in Claude's plan: **typing `toString` instead of the promo code would have made the cart total impossible to calculate.** Claude changed its plan before coding, and tests now cover this case.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./nkr/images/discussion-dark.png">
-  <img src="./nkr/images/discussion-light.png" alt="Claude proposes a plan, ChatGPT and Gemini comment on it, then the person starts the code" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./nkr/images/demo-dark.gif">
+  <img src="./nkr/images/demo-light.gif" alt="Animation: Claude proposes a plan, ChatGPT and Gemini report a flaw, the person starts the code, the tests pass, then the person puts the code in their project" width="100%">
 </picture>
+
+<p align="center"><sub>A real run, shortened and sped up. The AIs worked for about 5 minutes.</sub></p>
 
 <br>
 
 ## A tested result you can undo
 
-You see what changed and whether the tests pass. If you don't like the result, one click takes it out of your project.
+You see what changed and whether the tests pass. If you don't like the result, the undo button (« Annuler ») takes it out of your project. If you have changed the same lines since, NKR refuses rather than overwrite your work.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./nkr/images/resultat-dark.png">
@@ -54,9 +56,10 @@ No safeguard is perfect, so keep a backup of important projects.
 
 ## Installation
 
-1. Install [Git](https://git-scm.com) and [Claude Code](https://code.claude.com), and sign in to Claude Code.
+1. Install [Git](https://git-scm.com) and [Claude Code](https://code.claude.com). To sign in to Claude Code, open PowerShell and run `claude auth login`.
 2. Download the `.exe` file from the [latest release](https://github.com/ABDELAZIZ-Raken/T3-NKR/releases/latest).
 3. Double-click it to install NKR WorkGroup.
+4. In the app, click **Ajouter un projet** (add a project) and choose your folder. **Paramètres → Essentiel** shows which AIs are connected.
 
 The installer is not signed, so Windows may show a warning. If you downloaded it from this page, click **More info**, then **Run anyway**.
 
