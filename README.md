@@ -3,120 +3,98 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Windows-x64-2f6bff" alt="Windows x64">
-  <img src="https://img.shields.io/badge/interface-fran%C3%A7ais-2f6bff" alt="Interface en français">
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/licence-MIT-0f7a5a" alt="Licence MIT"></a>
-  <a href="./NOTICE.md"><img src="https://img.shields.io/badge/fork_non_officiel-T3_Code-c96442" alt="Fork non officiel de T3 Code"></a>
+  <a href="#un-exemple-réel">Exemple</a> ·
+  <a href="#comment-ça-se-passe">Fonctionnement</a> ·
+  <a href="#ce-qui-te-protège">Protections</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#english">English</a>
 </p>
+
+**NKR WorkGroup est une application Windows où Claude, ChatGPT et Gemini travaillent ensemble sur ton code.** Claude dirige et code, les deux autres relisent, de vrais tests vérifient, et c'est toi qui décides du résultat.
+
+Elle utilise les abonnements que tu as déjà, avec les outils installés sur ton PC.
+
+## Un exemple réel
+
+La demande : _« Ajoute un code promo BIENVENUE qui retire 5 € au total, jamais en dessous de 0. »_
+
+Avant la première ligne de code, ChatGPT et Gemini ont repéré la même faille dans le plan de Claude : certains codes inconnus, comme `toString`, auraient faussé le total du panier. Claude a ensuite codé, et les tests sont passés.
 
 <p align="center">
-  <a href="#-le-conseil">Le Conseil</a> ·
-  <a href="#-trois-façons-de-travailler">Modes</a> ·
-  <a href="#️-ce-qui-te-protège">Protections</a> ·
-  <a href="#-installation">Installation</a> ·
-  <a href="#-in-english">English</a>
+  <img src="./nkr/images/discussion.png" alt="Discussion : Claude propose un plan, ChatGPT et Gemini font des remarques, la personne lance le code, les tests passent" width="80%">
 </p>
 
-**NKR WorkGroup fait travailler Claude, ChatGPT et Gemini ensemble sur ton code, depuis une seule application.** Claude dirige et code. Les deux autres relisent et donnent leur avis. Toi, tu valides.
-
-L'application utilise les abonnements que tu as déjà, avec les outils installés sur ton PC.
+À la fin, tu reçois un résumé, la liste des fichiers modifiés et un bouton pour tout annuler :
 
 <p align="center">
-  <img src="./nkr/images/accueil.jpg" alt="Écran d'accueil de NKR WorkGroup" width="90%">
+  <img src="./nkr/images/resultat.png" alt="Résultat du Conseil : 23 tests sur 23 réussis, trois fichiers modifiés, bouton Annuler" width="80%">
 </p>
 
-## 🧠 Le Conseil
+## Comment ça se passe
 
-Une IA seule peut se tromper avec assurance. Le Conseil fait vérifier son travail par d'autres modèles, puis par de vrais tests.
+1. **Claude lit ton projet et écrit un plan.**
+2. **ChatGPT et Gemini critiquent ce plan.** Claude garde ce qui est utile et te montre ce qu'il refuse, avec ses raisons.
+3. **Tu valides.** Rien n'est codé avant.
+4. **Claude code dans une copie à part**, pas dans ton projet.
+5. **Les tests sont lancés pour de vrai**, puis les conseillers relisent le code. S'il y a un problème, Claude corrige, trois tours au maximum.
+6. **Tu décides** : mettre le code dans ton projet, le garder pour plus tard ou le jeter.
 
-<p align="center">
-  <img src="./nkr/images/etapes.svg" alt="1. Plan, 2. Avis, 3. Ton accord, 4. Code, 5. Contrôle, 6. Ta décision" width="100%">
-</p>
+Si un conseiller n'est pas disponible, c'est indiqué et le travail continue sans lui.
 
-| Qui            | Rôle       | Ce qu'il fait                                                   |
-| -------------- | ---------- | --------------------------------------------------------------- |
-| 🟠 **Claude**  | Chef       | Écrit le plan, code, et tranche entre les avis                  |
-| 🟢 **ChatGPT** | Conseiller | Critique le plan, relit le code, écrit des tests s'il en manque |
-| 🟣 **Gemini**  | Conseiller | Explore le projet, critique le plan, relit le code              |
-| 🧪 **Tests**   | Arbitre    | Lancés par le Conseil lui-même, pas seulement promis par une IA |
-| 👤 **Toi**     | Décideur   | Valides le plan, puis choisis quoi faire du résultat            |
+Ce déroulé s'appelle le **Conseil**. Pour une petite retouche, le mode **Direct** fait travailler Claude seul, tout de suite, dans ton projet. En mode **Auto**, NKR choisit entre les deux.
 
-Si un conseiller n'est pas disponible, c'est indiqué et le Conseil continue sans lui.
+Tu peux aussi poser une simple question, ou demander pourquoi ton PC est lent : les IA regardent sans rien changer.
 
-### À quoi ça ressemble
+## Ce qui te protège
 
-Tu poses ta question, et tu reçois une seule réponse claire, avec le niveau d'accord entre les IA :
+- Les conseillers sont en lecture seule pendant leurs avis et leurs relectures.
+- Les commandes destructrices reconnues, comme la suppression d'un dossier ou `git reset --hard`, demandent ton accord.
+- Le bouton « Annuler » retire le code ajouté. Si tu as modifié les mêmes lignes depuis, il refuse au lieu d'écraser ton travail.
+- La télémétrie et les mises à jour automatiques de T3 Code sont désactivées par défaut.
 
-<p align="center">
-  <img src="./nkr/images/reponse.jpg" alt="Réponse du Conseil à une demande de revue de code" width="90%">
-</p>
+Aucune protection n'est infaillible : garde une sauvegarde de tes projets importants.
 
-Tu veux savoir qui a dit quoi ? Toute la discussion est là :
+## Installation
 
-<p align="center">
-  <img src="./nkr/images/discussion.jpg" alt="Discussion entre Claude et ChatGPT" width="90%">
-</p>
+Il n'y a pas encore d'installeur à télécharger : tu construis l'application toi-même.
 
-<sub>Réponses d'un vrai Conseil sur un petit projet d'exemple, raccourcies pour la capture. Seuls Claude et ChatGPT y participaient.</sub>
+**Avant de commencer**, installe [Git](https://git-scm.com), [Node.js](https://nodejs.org) et [Claude Code](https://code.claude.com), puis connecte Claude Code à ton compte. Codex (ChatGPT) et Antigravity (Gemini) sont facultatifs.
 
-## ⚡ Trois façons de travailler
-
-| Mode          | Pour quoi                                                       |
-| ------------- | --------------------------------------------------------------- |
-| **Auto**      | NKR choisit : Direct pour une retouche, Conseil si c'est risqué |
-| **Conseil**   | Les changements importants : plus sûr, plus lent                |
-| **⚡ Direct** | Claude seul, tout de suite, dans ton projet                     |
-
-Tu peux aussi poser une simple question, ou demander « pourquoi mon PC est lent ? » : les IA regardent sans rien changer.
-
-## 🛡️ Ce qui te protège
-
-- **Les conseillers sont en lecture seule** pendant leurs avis et leurs relectures.
-- **Le code du Conseil est écrit dans une copie à part.** Il n'arrive dans ton projet que si tu cliques sur « Mettre dans mon projet ».
-- **Les commandes destructrices reconnues demandent ton accord** (suppression de dossiers, `git reset --hard`, etc.).
-- **Un bouton « Annuler »** retire ce que Claude a changé, sans toucher à tes propres modifications.
-- **Télémétrie et mises à jour automatiques de T3 Code désactivées** par défaut.
-
-> [!NOTE]
-> Ces protections réduisent les risques, mais aucune n'est infaillible. Garde une sauvegarde de tes projets importants.
-
-## 🚀 Installation
-
-Il n'y a pas encore d'installeur à télécharger : l'application se construit depuis ce dépôt.
-
-**Il te faut** Windows 64 bits, Git, [Node.js](https://nodejs.org) 26, [pnpm](https://pnpm.io) 12 et [Vite+](https://viteplus.dev) (`vp`), plus au moins Claude Code connecté à ton compte. Codex (ChatGPT) et Antigravity (Gemini) sont facultatifs.
+Ouvre ensuite PowerShell. Installe [Vite+](https://viteplus.dev), l'outil qui construit l'application, puis rouvre PowerShell :
 
 ```powershell
-pnpm install
+irm https://vite.plus/ps1 | iex
 ```
+
+Télécharge le projet :
 
 ```powershell
-$env:NKR_DESKTOP_SKIP_RESOURCE_MONITOR = "true"; vp run dist:desktop:win:x64
+git clone -c core.longpaths=true --depth 1 https://github.com/ABDELAZIZ-Raken/T3-NKR.git
+cd T3-NKR
 ```
 
-L'installeur est créé dans `release\NKR-WorkGroup-<version>-x64.exe`. L'option évite d'installer Rust et Visual Studio Build Tools : seul le moniteur CPU/mémoire des agents est omis.
+Construis l'installeur :
 
-**Déjà installé ?** Double-clique sur `Mettre à jour NKR.cmd` pour reconstruire et réinstaller l'application.
+```powershell
+vp install
+$env:NKR_DESKTOP_SKIP_RESOURCE_MONITOR = "true"
+vp run dist:desktop:win:x64
+```
+
+Il apparaît dans le dossier `release`, sous le nom `NKR-WorkGroup-<version>-x64.exe`. Double-clique dessus pour l'installer.
+
+Pour reconstruire et réinstaller l'application plus tard, double-clique sur `Mettre à jour NKR.cmd`.
 
 <details>
-<summary><b>🔧 Pour les développeurs</b></summary>
+<summary><b>Pour les développeurs</b></summary>
 
 <br>
 
-Lancer depuis les sources :
+`vp run dev` lance l'application depuis les sources. Le guide détaillé est dans [docs/operations/00_development.md](./docs/operations/00_development.md).
 
-```bash
-pnpm install
-pnpm dev
-```
+`NKR_DESKTOP_SKIP_RESOURCE_MONITOR` évite d'installer Rust et Visual Studio Build Tools. Seul le moniteur CPU/mémoire des agents est omis.
 
-Le guide détaillé est dans [docs/operations/00_development.md](./docs/operations/00_development.md).
-
-Le Conseil est un workflow : [`nkr/workflows/conseil.ts`](./nkr/workflows/conseil.ts). Les modèles par défaut sont en haut du fichier (`DEFAULT_ROLES`). Après une modification, lance ceci avant de reconstruire l'application :
-
-```bash
-node nkr/scripts/embed-workflows.mjs
-```
+Le Conseil est un workflow : [`nkr/workflows/conseil.ts`](./nkr/workflows/conseil.ts). Les modèles par défaut sont en haut du fichier (`DEFAULT_ROLES`). Après une modification, lance `node nkr/scripts/embed-workflows.mjs` avant de reconstruire l'application.
 
 Il se lance aussi en ligne de commande avec `t3 workflow start nkr-conseil --input '…'`. Options principales : `project`, `task`, `testCommand`, `baseRef` (défaut `HEAD`), `maxRounds` (défaut 3), `gemini: false` et `models` (`chief`, `chatgpt`, `gemini`).
 
@@ -124,11 +102,24 @@ T3 Connect est désactivé : `.env.example` ne pointe plus vers les serveurs de 
 
 </details>
 
-## 🌍 In English
+## English
 
-NKR WorkGroup is a Windows desktop app that makes several coding agents work as one team. Claude plans and writes the code, ChatGPT and Gemini review it in read-only mode, real tests check the result, and you approve the plan and the final change. It runs on the subscriptions you already have. The interface is in French.
+**NKR WorkGroup is a Windows app where Claude, ChatGPT and Gemini work on your code together.** It runs on the subscriptions you already have, through the tools installed on your PC. The interface is in French.
 
-## 📄 Licence et origine
+1. Claude reads your project and writes a plan.
+2. ChatGPT and Gemini criticise that plan. Claude keeps what is useful and shows you what it rejects, and why.
+3. You approve. No code is written before that.
+4. Claude writes the code in a separate copy, not in your project.
+5. Your tests really run, then the advisers review the code. Claude fixes problems, for three rounds at most.
+6. You decide: put the code in your project, keep it for later, or discard it.
+
+In the example above, the request was a promo code taking €5 off a cart. Both advisers found the same flaw in the plan before any code was written: some unknown codes, such as `toString`, would have broken the cart total.
+
+For small edits, Direct mode lets Claude work alone in your project. Advisers are read-only while they review, and recognised destructive commands ask for your approval. No safeguard is perfect, so keep backups.
+
+There is no installer to download yet. Install Git, Node.js and Claude Code, then run the commands from the [Installation](#installation) section.
+
+## Licence et origine
 
 NKR WorkGroup est un fork **non officiel** de [T3 Code](https://github.com/pingdotgg/t3code). Il n'est ni affilié à T3 Tools, Inc., ni approuvé ou maintenu par cette société. « T3 Code » et « T3 Connect » sont des marques de T3 Tools, Inc.
 
