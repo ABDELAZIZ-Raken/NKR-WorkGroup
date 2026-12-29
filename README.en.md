@@ -54,9 +54,13 @@ No safeguard is perfect, so keep a backup of important projects.
 
 ## Installation
 
-There is no installer to download yet. Install [Git](https://git-scm.com), [Node.js](https://nodejs.org) and [Claude Code](https://code.claude.com), and sign in to Claude Code. Codex (ChatGPT) and Antigravity (Gemini) are optional.
+1. Install [Git](https://git-scm.com) and [Claude Code](https://code.claude.com), and sign in to Claude Code.
+2. Download the `.exe` file from the [latest release](https://github.com/ABDELAZIZ-Raken/T3-NKR/releases/latest).
+3. Double-click it to install NKR WorkGroup.
 
-Follow steps 2 to 4 of the [French instructions](./README.md#installation): the commands are the same.
+The installer is not signed, so Windows may show a warning. If you downloaded it from this page, click **More info**, then **Run anyway**.
+
+Codex (ChatGPT) and Antigravity (Gemini) are optional. To update, download and run the new installer.
 
 ## Licence
 

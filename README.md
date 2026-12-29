@@ -58,17 +58,20 @@ Aucune protection n'est infaillible : garde une sauvegarde de tes projets import
 
 ## Installation
 
-Il n'y a pas encore d'installeur à télécharger. La construction prend environ 10 minutes.
+1. Installe [Git](https://git-scm.com) et [Claude Code](https://code.claude.com), puis connecte Claude Code à ton compte.
+2. Télécharge le fichier `.exe` de la [dernière version](https://github.com/ABDELAZIZ-Raken/T3-NKR/releases/latest).
+3. Double-clique dessus pour installer NKR WorkGroup.
 
-**1.** Installe [Git](https://git-scm.com), [Node.js](https://nodejs.org) et [Claude Code](https://code.claude.com), puis connecte Claude Code à ton compte. Codex (ChatGPT) et Antigravity (Gemini) sont facultatifs.
+L'installeur n'est pas signé : Windows peut afficher un avertissement. Si tu l'as bien téléchargé depuis cette page, clique sur **Informations complémentaires**, puis **Exécuter quand même**.
 
-**2.** Dans PowerShell, installe [Vite+](https://viteplus.dev), puis ferme et rouvre PowerShell :
+Codex (ChatGPT) et Antigravity (Gemini) sont facultatifs. Pour une nouvelle version, télécharge et lance le nouvel installeur.
 
-```powershell
-irm https://vite.plus/ps1 | iex
-```
+<details>
+<summary><b>Pour les développeurs</b></summary>
 
-**3.** Télécharge et construis NKR WorkGroup :
+<br>
+
+**Construire l'installeur soi-même** (environ 10 minutes). Il faut aussi [Node.js](https://nodejs.org) et [Vite+](https://viteplus.dev), qui s'installe avec `irm https://vite.plus/ps1 | iex`. Dans une nouvelle fenêtre PowerShell :
 
 ```powershell
 git clone -c core.longpaths=true --depth 1 https://github.com/ABDELAZIZ-Raken/T3-NKR.git
@@ -78,14 +81,7 @@ $env:NKR_DESKTOP_SKIP_RESOURCE_MONITOR = "true"
 vp run dist:desktop:win:x64
 ```
 
-**4.** Ouvre le dossier `release` et lance `NKR-WorkGroup-<version>-x64.exe`.
-
-Pour mettre à jour plus tard, double-clique sur `Mettre à jour NKR.cmd`.
-
-<details>
-<summary><b>Pour les développeurs</b></summary>
-
-<br>
+Le fichier est créé dans `release`. Ensuite, `Mettre à jour NKR.cmd` reconstruit et réinstalle l'application.
 
 `vp run dev` lance l'application depuis les sources. Le guide détaillé est dans [docs/operations/00_development.md](./docs/operations/00_development.md).
 
