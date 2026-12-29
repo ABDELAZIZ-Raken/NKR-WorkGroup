@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./nkr/images/banniere.svg" alt="NKR WorkGroup : plusieurs IA de code, une seule équipe" width="100%">
+  <img src="./nkr/images/banniere.png" alt="NKR WorkGroup : Claude, ChatGPT et Gemini sur le même code" width="100%">
 </p>
 
 <p align="center">
