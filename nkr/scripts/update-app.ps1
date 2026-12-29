@@ -46,7 +46,12 @@ if ($LASTEXITCODE -ne 0) { throw "La preparation du Conseil a echoue." }
 Step "Construction de l'installeur (environ 5 minutes)"
 Remove-Item "release\NKR-WorkGroup-*-x64.exe*" -Force -ErrorAction SilentlyContinue
 $env:NKR_DESKTOP_SKIP_RESOURCE_MONITOR = "true"
+# The installer records this folder's path: a shared one keeps the Windows user name out of it.
+$personalTemp = $env:TEMP
+$env:TEMP = $env:TMP = Join-Path $env:PUBLIC "nkr-build"
+New-Item -ItemType Directory -Force $env:TEMP | Out-Null
 & $vp run dist:desktop:win:x64
+$env:TEMP = $env:TMP = $personalTemp
 if ($LASTEXITCODE -ne 0) { throw "La construction a echoue : lis les messages ci-dessus." }
 $installer = Get-ChildItem "release\NKR-WorkGroup-*-x64.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $installer) { throw "Installeur introuvable dans le dossier release." }
