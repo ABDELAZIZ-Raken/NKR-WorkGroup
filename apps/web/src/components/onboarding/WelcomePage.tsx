@@ -288,7 +288,7 @@ export function WelcomePage({
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both">
           <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-6 pt-12 pb-8 sm:pt-20">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-              <T>Welcome to T3 Code</T>
+              <T>Welcome to NKR WorkGroup</T>
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
               <T>
@@ -867,8 +867,8 @@ function FindProjectsSection({
           </span>
           <span className="block text-xs text-muted-foreground">
             <T>
-              T3 Code can read your <Var>{importSourcesLabel}</Var> session history to find the
-              folders you worked in, and their git remotes.
+              NKR WorkGroup can read your <Var>{importSourcesLabel}</Var> session history to find
+              the folders you worked in, and their git remotes.
             </T>
           </span>
         </span>
