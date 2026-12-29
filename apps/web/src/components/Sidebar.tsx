@@ -3099,6 +3099,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     : null;
 
   const handleNewThreadClick = (event?: ReactMouseEvent) => {
+    // NKR WorkGroup: a new conversation is a Conseil; Shift+click keeps the single-agent thread.
+    if (!(event?.shiftKey ?? false)) {
+      if (isMobile) setOpenMobile(false);
+      void router.navigate({ to: "/conseil" });
+      return;
+    }
     const scopedProjectRef = resolveScopedNewThreadProjectRef({
       shiftKey: event?.shiftKey ?? false,
       // The folder sidebar's header button always opens the picker.

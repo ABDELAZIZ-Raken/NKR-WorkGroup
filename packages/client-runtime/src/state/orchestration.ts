@@ -2,6 +2,7 @@ import { msg } from "gt-i18n";
 import { translatableMessage } from "../errors/translatable.ts";
 import {
   ORCHESTRATION_V2_WS_METHODS,
+  WS_METHODS,
   type EnvironmentId,
   type ThreadId,
   type OrchestrationV2ThreadLinkMetadata,
@@ -186,6 +187,26 @@ export function createOrchestrationEnvironmentAtoms<R, E>(
       label: "environment-data:orchestration:turn-diff",
       tag: ORCHESTRATION_V2_WS_METHODS.getTurnDiff,
       ...onCheckpointDiffAnswer,
+    }),
+    projectCare: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:orchestration:project-care",
+      tag: WS_METHODS.projectCareGet,
+      staleTimeMs: 0,
+      idleTtlMs: 0,
+    }),
+    saveVersion: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:orchestration:save-version",
+      tag: WS_METHODS.projectCareSave,
+    }),
+    turnUndo: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:orchestration:turn-undo",
+      tag: ORCHESTRATION_V2_WS_METHODS.getTurnUndo,
+      staleTimeMs: 0,
+      idleTtlMs: 0,
+    }),
+    undoTurn: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:orchestration:undo-turn",
+      tag: ORCHESTRATION_V2_WS_METHODS.undoTurn,
     }),
     workflowScript: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:orchestration:workflow-script",

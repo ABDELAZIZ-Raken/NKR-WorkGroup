@@ -135,6 +135,29 @@ describe("Antigravity Auto", () => {
     },
   );
 
+  it("lets a read-only adviser look and answer, and nothing else", () => {
+    const policy = {
+      runtimeMode: "approval-required",
+      cwd: "/workspace",
+      approvalPolicy: "never",
+      sandboxPolicy: { type: "readOnly" },
+    } as const;
+    const answer = (title: string, kind: "execute" | "edit" | "read", rawInput?: object) =>
+      antigravityPermissionDisposition(policy, {
+        sessionId: "session-1",
+        toolCall: { toolCallId: "call-1", title, kind, rawInput },
+        options: [{ optionId: "allow", name: "Allow", kind: "allow_once" }],
+      });
+    expect(answer("git diff", "execute", { CommandLine: "git diff" })).toBe("allow");
+    expect(answer("Read a.txt", "read")).toBe("allow");
+    expect(answer("Run mcp_t3-code_tool_search?", "execute")).toBe("allow");
+    const t3 = (ToolName: string) => ({ ServerName: "t3-code", ToolName });
+    expect(answer("MCP Tool t3_submit_output", "execute", t3("t3_submit_output"))).toBe("allow");
+    expect(answer("MCP Tool delegate_task", "execute", t3("delegate_task"))).toBe("deny");
+    expect(answer("rm", "execute", { CommandLine: "Remove-Item a.txt" })).toBe("deny");
+    expect(answer("Edit", "edit", { path: "/workspace/a.txt" })).toBe("deny");
+  });
+
   it.each(["auto", "auto-accept-edits"] as const)(
     "runs only server-qualified T3 MCP calls unasked in %s",
     (runtimeMode) => {

@@ -365,6 +365,7 @@ import {
   shouldShowThreadErrorBanner,
 } from "./chat/ThreadErrorBanner";
 import { QueuedRunsControl, type QueuedRunsControlHandle } from "./chat/QueuedRunsControl";
+import { useUndoBanner } from "./nkr/useUndoBanner";
 import { useThreadLinkedPullRequest } from "./pullRequest/useThreadLinkedPullRequest";
 import { useProactivePanels } from "../hooks/useProactivePanels";
 import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEntries";
@@ -1787,6 +1788,16 @@ export default function ChatView(props: ChatViewProps) {
     panelAnimationDurationMs,
   );
   const turnDiffSummaries = useThreadCheckpointSummaries(routeThreadDetailRef);
+  const undoBanner = useUndoBanner({
+    environmentId,
+    threadId:
+      serverThread !== null && serverThread.worktreePath === null && !isWorking
+        ? serverThread.id
+        : null,
+    revision: `${turnDiffSummaries.at(-1)?.checkpointId ?? ""}:${turnDiffSummaries.length}`,
+    cwd: activeProjectIsScratch ? null : (activeProject?.workspaceRoot ?? null),
+    request: timelineMessages.findLast((message) => message.role === "user")?.text ?? "",
+  });
   const availableRevertTurnCounts = deriveAvailableRevertTurnCounts(serverProjection);
   // A paged history window cannot identify the first loaded run as the thread start.
   const threadStartCheckpointAvailable =
@@ -2866,7 +2877,7 @@ export default function ChatView(props: ChatViewProps) {
             ),
           ]
         : [];
-    const limitRecoveryItems = limitRecoveryBanner === null ? [] : [limitRecoveryBanner];
+    const limitRecoveryItems = [limitRecoveryBanner, undoBanner].filter((item) => item !== null);
     const extensionStatusBanner = extensionStatusBannerItem(
       deriveProviderExtensionStatuses(serverProjection),
     );

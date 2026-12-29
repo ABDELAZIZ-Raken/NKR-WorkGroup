@@ -126,6 +126,8 @@ import {
 import { RpcGroup, RpcSerialization, RpcServer } from "effect/rpc";
 
 import * as CheckpointDiffQuery from "./checkpointing/CheckpointDiffQuery.ts";
+import * as TurnUndo from "./checkpointing/TurnUndo.ts";
+import * as ProjectCare from "./ProjectCare.ts";
 import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.ts";
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
@@ -1585,6 +1587,8 @@ export const layerWsRpc = (
       const agentSessionScanner = yield* AgentSessionScanner.AgentSessionScanner;
       const agentSessionImporter = yield* AgentSessionImporter.AgentSessionImporter;
       const checkpointDiffQuery = yield* CheckpointDiffQuery.CheckpointDiffQuery;
+      const turnUndo = yield* TurnUndo.TurnUndo;
+      const projectCare = yield* ProjectCare.ProjectCare;
       const nativeChildWork = yield* NativeChildWorkQuery.NativeChildWorkQuery;
       const keybindings = yield* Keybindings.Keybindings;
       const featureFlags = yield* FeatureFlags.FeatureFlags;
@@ -2186,6 +2190,8 @@ export const layerWsRpc = (
                 }),
             ),
           ),
+        [ORCHESTRATION_V2_WS_METHODS.getTurnUndo]: (input) => turnUndo.get(input.threadId),
+        [ORCHESTRATION_V2_WS_METHODS.undoTurn]: (input) => turnUndo.run(input),
         [ORCHESTRATION_V2_WS_METHODS.getFullThreadDiff]: (input) =>
           checkpointDiffQuery.getFullThreadDiff(input).pipe(
             Effect.mapError(
@@ -2485,6 +2491,13 @@ export const layerWsRpc = (
             ),
             Effect.mapError(toWorkflowRequestError),
           ),
+        [WS_METHODS.workflowsStart]: (input) =>
+          workflows
+            .start(input.workflow, input.input, { idempotencyKey: input.idempotencyKey })
+            .pipe(
+              Effect.map(({ runId }) => ({ runId })),
+              Effect.mapError(toWorkflowRequestError),
+            ),
         [WS_METHODS.workflowsResume]: (input) =>
           workflows.resume(input.runId).pipe(Effect.mapError(toWorkflowRequestError)),
         [WS_METHODS.workflowsCancel]: (input) =>
@@ -3575,6 +3588,9 @@ export const layerWsRpc = (
           ),
         [WS_METHODS.vcsInit]: (input) =>
           vcsProvisioning.initRepository(input).pipe(Effect.tap(() => refreshGitStatus(input.cwd))),
+        [WS_METHODS.projectCareGet]: (input) => projectCare.get(input.cwd),
+        [WS_METHODS.projectCareSave]: (input) =>
+          projectCare.save(input).pipe(Effect.tap(() => refreshGitStatus(input.cwd))),
         [WS_METHODS.reviewGetBranchCommits]: (input) => review.getBranchCommits(input),
         [WS_METHODS.reviewGetDiffPreview]: (input) => review.getDiffPreview(input),
         [WS_METHODS.reviewGetDiffFileContents]: (input) => review.getDiffFileContents(input),

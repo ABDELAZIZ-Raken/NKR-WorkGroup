@@ -280,6 +280,7 @@ import { openLinkPullRequestDialog } from "./pullRequest/LinkPullRequestDialog";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { openUseInAnotherApp } from "./mcp/UseInAnotherAppDialog";
+import { useSidebarMode } from "./nkr/sidebarMode";
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
@@ -646,6 +647,10 @@ function OpenCommandPaletteDialog(props: {
     if (!projectOpen.isCurrent()) return;
     if (project !== null && (await moveDraftToAddedProject(project, projectOpen.pathname))) return;
     if (router.latestLocation.pathname === projectOpen.pathname) {
+      if (sidebarMode === "conseil") {
+        await navigate({ to: "/conseil", search: { project: projectRef.projectId } });
+        return;
+      }
       await handleNewThread(projectRef);
     }
   };
@@ -659,6 +664,7 @@ function OpenCommandPaletteDialog(props: {
     await openSyncedProject(projectRef, project, projectOpen);
   };
   const createNewProject = useNewProject();
+  const [sidebarMode] = useSidebarMode();
   const cloneLookupGeneration = useRef(0);
   const [isRemoteProjectLookingUp, setIsRemoteProjectLookingUp] = useState(false);
   const [isRemoteProjectCloning, setIsRemoteProjectCloning] = useState(false);
@@ -2120,6 +2126,11 @@ function OpenCommandPaletteDialog(props: {
         }).then((result) => reportProjectFailure(gt("Failed to unarchive project"), result));
       }
       if (await moveDraftToAddedProject(existing, router.latestLocation.pathname)) {
+        closeProjectView();
+        return;
+      }
+      if (sidebarMode === "conseil") {
+        await navigate({ to: "/conseil", search: { project: existing.id } });
         closeProjectView();
         return;
       }

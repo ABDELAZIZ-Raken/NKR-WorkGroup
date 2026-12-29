@@ -206,6 +206,11 @@ export interface CheckpointServiceV2Shape {
      */
     readonly thread?: Pick<OrchestrationV2AppThread, "projectId" | "worktreePath">;
   }) => Effect.Effect<void, CheckpointServiceV2Error>;
+  /** Snapshots the folder as the message starts, for TurnUndo. */
+  readonly captureTurnStart: (input: {
+    readonly scope: OrchestrationV2CheckpointScope;
+    readonly ordinalWithinScope: number;
+  }) => Effect.Effect<void, CheckpointStoreError | Cause.TimeoutError>;
   readonly materializeBaselineCheckpoint: (input: {
     readonly scope: OrchestrationV2CheckpointScope;
     readonly ordinalWithinScope: number;
@@ -367,6 +372,23 @@ function makeCheckpoint(input: {
     capturedAt: input.capturedAt,
   };
 }
+
+/**
+ * NKR WorkGroup: a message's own start and, once undone, its mark. A run's checkpoint range starts
+ * at the previous run's end, so it also holds what the person changed between two messages.
+ */
+export const turnRefsForScopeOrdinal = (input: {
+  readonly scopeId: CheckpointScopeId;
+  readonly ordinalWithinScope: number;
+}) =>
+  checkpointRefForScopeOrdinal(input).pipe(
+    Effect.map((ref) => {
+      const at = ref.lastIndexOf("/");
+      const named = (name: string) =>
+        CheckpointRef.make(`${ref.slice(0, at)}/${name}${ref.slice(at)}`);
+      return { start: named("start"), undone: named("undone") };
+    }),
+  );
 
 export const layer: Layer.Layer<
   CheckpointServiceV2,
@@ -1182,6 +1204,28 @@ export const layer: Layer.Layer<
       if (Exit.isFailure(root)) return yield* Effect.failCause(root.cause);
     });
 
+    const captureTurnStart: CheckpointServiceV2Shape["captureTurnStart"] = Effect.fn(
+      "CheckpointService.captureTurnStart",
+    )(function* (input) {
+      const cwd = input.scope.cwd;
+      const refs = yield* turnRefsForScopeOrdinal({
+        scopeId: input.scope.id,
+        ordinalWithinScope: input.ordinalWithinScope,
+      }).pipe(Effect.provideService(Digest.Digest, crypto));
+      yield* withWorkspaceLock(
+        cwd,
+        Effect.gen(function* () {
+          if (!(yield* checkpointStore.isGitRepository(cwd))) return;
+          // A rewound conversation reuses ordinals: an old start must not pass for this one.
+          yield* checkpointStore.deleteCheckpointRefs({
+            cwd,
+            checkpointRefs: [refs.start, refs.undone],
+          });
+          yield* captureWorkspaceCheckpoint({ cwd, checkpointRef: refs.start }, true);
+        }),
+      );
+    });
+
     const deleteStaleRefs: CheckpointServiceV2Shape["deleteStaleRefs"] = (input) =>
       withWorkspaceLock(
         input.scope.cwd,
@@ -1216,6 +1260,7 @@ export const layer: Layer.Layer<
       repositoryScopesIfReadable,
       nestedScopePaths: resolveNestedScopePaths,
       captureBaseline,
+      captureTurnStart,
       materializeBaselineCheckpoint,
       capture,
       capturesSoFar: (cwd: string) => Effect.sync(() => capturesSoFar(cwd)),

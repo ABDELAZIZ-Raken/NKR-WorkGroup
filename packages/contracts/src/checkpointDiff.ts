@@ -66,6 +66,49 @@ export type OrchestrationGetFullThreadDiffInput = typeof OrchestrationGetFullThr
 export const OrchestrationGetFullThreadDiffResult = ThreadTurnDiff;
 export type OrchestrationGetFullThreadDiffResult = typeof OrchestrationGetFullThreadDiffResult.Type;
 
+/** One message whose file changes can be undone, or put back, in the project folder itself. */
+const TurnUndoTarget = Schema.Struct({
+  turnCount: NonNegativeInt,
+  files: Schema.Array(Schema.String),
+  /** The folder and its hidden Git snapshots before and after the message. */
+  cwd: Schema.String,
+  from: Schema.String,
+  to: Schema.String,
+});
+
+export const OrchestrationGetTurnUndoInput = Schema.Struct({
+  threadId: ThreadId,
+  /** Changes when the client knows of newer work; only makes it ask again. */
+  revision: Schema.optionalKey(Schema.String),
+});
+export type OrchestrationGetTurnUndoInput = typeof OrchestrationGetTurnUndoInput.Type;
+
+export const OrchestrationTurnUndo = Schema.Struct({
+  undo: Schema.NullOr(TurnUndoTarget),
+  redo: Schema.NullOr(TurnUndoTarget),
+});
+export type OrchestrationTurnUndo = typeof OrchestrationTurnUndo.Type;
+
+export const OrchestrationUndoTurnInput = Schema.Struct({
+  threadId: ThreadId,
+  /** The turn the client showed; the server refuses when another one is next. */
+  turnCount: NonNegativeInt,
+  action: Schema.Literals(["undo", "redo"]),
+});
+export type OrchestrationUndoTurnInput = typeof OrchestrationUndoTurnInput.Type;
+
+export class OrchestrationUndoTurnError extends Schema.TaggedError<OrchestrationUndoTurnError>()(
+  "OrchestrationUndoTurnError",
+  {
+    reason: Schema.Literals(["busy", "conflict", "stale", "unavailable"]),
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return `This turn could not be undone or put back: ${this.reason}.`;
+  }
+}
+
 export class OrchestrationGetTurnDiffError extends Schema.TaggedError<OrchestrationGetTurnDiffError>()(
   "OrchestrationGetTurnDiffError",
   {

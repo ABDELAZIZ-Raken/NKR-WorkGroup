@@ -2100,12 +2100,11 @@ const make = Effect.gen(function* () {
       // another T3 home can own refs in the same Git repository.
       const prefixes = [`refs/t3/checkpoints/${Base64Url.encode(row.threadId)}/turn/`];
       if (row.scopeId !== null) {
-        prefixes.push(
-          (yield* checkpointRefForScopeOrdinal({
-            scopeId: CheckpointScopeId.make(row.scopeId),
-            ordinalWithinScope: 0,
-          })).slice(0, -1),
-        );
+        const prefix = (yield* checkpointRefForScopeOrdinal({
+          scopeId: CheckpointScopeId.make(row.scopeId),
+          ordinalWithinScope: 0,
+        })).slice(0, -1);
+        prefixes.push(prefix, `${prefix}start/`, `${prefix}undone/`);
       }
       // A worktree may already be gone; its refs live in the shared repository.
       for (const cwd of [row.cwd, row.worktreePath, row.workspaceRoot]) {

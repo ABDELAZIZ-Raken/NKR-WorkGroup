@@ -1,6 +1,7 @@
 import { getTranslationsSnapshot } from "gt-react";
 
 import {
+  ensureClientSettingsHydrated,
   getClientSettings,
   subscribeClientSettings,
   updateClientSettings,
@@ -79,11 +80,23 @@ export function persistGTLocale(locale: string): void {
   void updateClientSettings({ language: locale });
 }
 
+const FRENCH_DEFAULT_KEY = "nkr:french-default";
+
+// Saved settings hold every value, so the old English default looks like a choice. It is replaced
+// once; English picked after that stays.
+async function applyFrenchDefault(): Promise<void> {
+  if (localStorage.getItem(FRENCH_DEFAULT_KEY) !== null) return;
+  await ensureClientSettingsHydrated();
+  if (getClientSettings().language === "en") await updateClientSettings({ language: "fr" });
+  localStorage.setItem(FRENCH_DEFAULT_KEY, "1");
+}
+
 export function startI18n(): void {
   initializeI18n(persistGTLocale);
   subscribeClientSettings(applyLanguageSetting);
   window.addEventListener("languagechange", applyLanguageSetting);
   applyLanguageSetting();
+  void applyFrenchDefault().catch(() => undefined);
 }
 
 /** Resolves once the requested locale's translations are ready; immediate for English. */

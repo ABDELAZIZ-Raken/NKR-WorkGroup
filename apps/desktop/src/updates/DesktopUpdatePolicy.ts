@@ -36,9 +36,17 @@ export const unmanagedUpdatePolicy: UpdatePolicy = {
   message: null,
 };
 
+// NKR WorkGroup: the default feed is T3 Code's own releases, which would install T3 Code over this fork.
+const forkUpdatePolicy: UpdatePolicy = {
+  mode: "off",
+  feedUrl: undefined,
+  allowNightly: false,
+  message: "Automatic updates are off in NKR WorkGroup. Download new versions from the NKR WorkGroup releases page.",
+};
+
 function resolveUpdatePolicy(document: ManagedPolicyDocument | undefined): UpdatePolicy {
   const updates = document?.limits?.updates;
-  if (document === undefined || updates === undefined) return unmanagedUpdatePolicy;
+  if (document === undefined || updates === undefined) return forkUpdatePolicy;
   return {
     mode: updates.mode,
     feedUrl: updates.feedUrl,
@@ -76,7 +84,7 @@ const make = Effect.gen(function* () {
             mode: "off",
             feedUrl: undefined,
             allowNightly: false,
-            message: `Updates are off because T3 Code cannot use the managed policy at ${error.path}. Contact your administrator.`,
+            message: `Updates are off because NKR WorkGroup cannot use the managed policy at ${error.path}. Contact your administrator.`,
           }),
         ),
     }),

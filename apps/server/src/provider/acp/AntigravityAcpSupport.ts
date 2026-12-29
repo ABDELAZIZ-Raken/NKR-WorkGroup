@@ -34,6 +34,7 @@ import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
 import { T3_MCP_TOOL_NAMES } from "@t3tools/shared/t3McpToolPresentation";
 import packageJson from "../../../package.json" with { type: "json" };
 import { TOOL_CALL, TOOL_SEARCH } from "../../mcp/McpToolExposure.ts";
+import { isReadOnlyCommand } from "../../orchestration-v2/Adapters/nkrGuard.ts";
 import { normalizeAntigravitySessionUpdate } from "./AntigravityProtocol.ts";
 
 export interface AntigravityAcpRuntimeInput extends Omit<
@@ -193,19 +194,23 @@ const ANTIGRAVITY_PROXIED_MCP_TITLE = /^MCP Tool (?<tool>[A-Za-z0-9_]+)\??$/;
 const isAntigravityT3McpTool = (
   tool: string,
   toolArgs: Record<string, unknown> | undefined,
+  allowed: ReadonlySet<string>,
 ): boolean => {
-  if (T3_MCP_TOOL_NAMES.has(tool) || tool === TOOL_SEARCH) return true;
+  if (allowed.has(tool) || tool === TOOL_SEARCH) return true;
   if (tool !== TOOL_CALL) return false;
   const target = typeof toolArgs?.name === "string" ? toolArgs.name.trim() : "";
   return (
     target.length > 0 &&
     target !== TOOL_CALL &&
     target !== TOOL_SEARCH &&
-    T3_MCP_TOOL_NAMES.has(target)
+    allowed.has(target)
   );
 };
 
-function isAntigravityT3McpRequest(request: EffectAcpSchema.RequestPermissionRequest): boolean {
+function isAntigravityT3McpRequest(
+  request: EffectAcpSchema.RequestPermissionRequest,
+  allowed: ReadonlySet<string> = T3_MCP_TOOL_NAMES,
+): boolean {
   const title = request.toolCall.title?.trim() ?? "";
   const rawInput = unknownRecord(request.toolCall.rawInput);
   const proxiedTool = ANTIGRAVITY_PROXIED_MCP_TITLE.exec(title)?.groups?.tool;
@@ -213,18 +218,35 @@ function isAntigravityT3McpRequest(request: EffectAcpSchema.RequestPermissionReq
     return (
       rawInput?.ServerName === "t3-code" &&
       rawInput.ToolName === proxiedTool &&
-      isAntigravityT3McpTool(proxiedTool, unknownRecord(rawInput.Arguments))
+      isAntigravityT3McpTool(proxiedTool, unknownRecord(rawInput.Arguments), allowed)
     );
   }
   if (typeof rawInput?.CommandLine === "string") return false;
   const tool = ANTIGRAVITY_T3_MCP_TITLE.exec(title)?.groups?.tool;
-  return tool !== undefined && isAntigravityT3McpTool(tool, rawInput);
+  return tool !== undefined && isAntigravityT3McpTool(tool, rawInput, allowed);
+}
+
+const ADVISER_TOOLS: ReadonlySet<string> = new Set(["t3_submit_output"]);
+
+/** NKR: what a read-only adviser still needs, to look at the project and hand in its answer. */
+function adviserMay(policy: AcpRuntimePolicy, request: EffectAcpSchema.RequestPermissionRequest) {
+  if (
+    policy.approvalPolicy !== "never" ||
+    unknownRecord(policy.sandboxPolicy)?.type !== "readOnly"
+  ) {
+    return false;
+  }
+  const command = unknownRecord(request.toolCall.rawInput)?.CommandLine;
+  return typeof command === "string"
+    ? isReadOnlyCommand(command)
+    : isAntigravityT3McpRequest(request, ADVISER_TOOLS);
 }
 
 export function antigravityPermissionDisposition(
   policy: AcpRuntimePolicy,
   request: EffectAcpSchema.RequestPermissionRequest,
 ) {
+  if (adviserMay(policy, request)) return "allow";
   const disposition = acpPermissionDisposition(policy, request);
   if (disposition === "deny") return "deny";
   // T3 authorizes its own MCP server, so Auto and Auto-accept edits run it unasked, as Claude does.

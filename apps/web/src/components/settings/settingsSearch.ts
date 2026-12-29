@@ -18,6 +18,7 @@ import { commandLabel } from "./KeybindingsSettings.logic";
 import type { ResolvedSettingsScope } from "./settingsScope";
 
 export type SettingsPath =
+  | "/settings/essentials"
   | "/settings/projects"
   | "/settings/general"
   | "/settings/diagnostics"
@@ -97,6 +98,7 @@ export interface SettingsSearchAvailability {
 }
 
 export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
+  "/settings/essentials": msg("Essentiel"),
   "/settings/diagnostics": msg("Diagnostics"),
   "/settings/projects": msg("Projects"),
   "/settings/general": msg("General"),
@@ -143,6 +145,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     heading: msg("Preferences"),
     headingHidden: true,
     paths: [
+      "/settings/essentials",
       "/settings/general",
       "/settings/appearance",
       "/settings/chat",
@@ -181,6 +184,22 @@ const SETTINGS_NAV_GROUPS_WITHOUT_SECRETS = ALL_SETTINGS_NAV_GROUPS.map((group) 
   ...group,
   paths: group.paths.filter((path) => path !== "/settings/secrets"),
 }));
+
+/** NKR WorkGroup: the short menu shown until the person asks for every setting. */
+export const SIMPLE_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
+  {
+    heading: msg("Preferences"),
+    headingHidden: true,
+    paths: [
+      "/settings/essentials",
+      "/settings/appearance",
+      "/settings/providers",
+      "/settings/projects",
+      "/settings/archived",
+      "/settings/about",
+    ],
+  },
+];
 
 /** Sidebar groups; Secrets shows only when some environment's server enables secret providers. */
 export function settingsNavGroups(hasSecretProvidersEnvironment: boolean) {
@@ -1022,12 +1041,6 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("onboarding setup first run getting started agents import projects")],
   },
   {
-    id: "privacy-policy",
-    title: msg("Privacy policy"),
-    to: "/settings/about",
-    searchTerms: [msg("telemetry analytics usage data tracking legal opt out")],
-  },
-  {
     id: "telemetry-export",
     title: msg("OpenTelemetry export"),
     to: "/settings/diagnostics",
@@ -1057,6 +1070,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [
       msg("report bug problem t3 team send feedback agents tools automatic when i ask"),
     ],
+  },
+  {
+    id: "fork-notice",
+    title: msg("Unofficial fork"),
+    to: "/settings/about",
+    searchTerms: [msg("NKR WorkGroup T3 Code fork notice trademark affiliation")],
   },
   {
     id: "open-source-licenses",
@@ -1569,6 +1588,7 @@ export type SettingsSearchItemId = (typeof SETTINGS_SEARCH_ITEMS)[number]["id"];
 const SEARCH_ITEMS_BY_ID = new Map(SETTINGS_SEARCH_ITEMS.map((item) => [item.id, item] as const));
 
 const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScope | null>> = {
+  "/settings/essentials": null,
   "/settings/diagnostics": "environment",
   "/settings/projects": "project",
   "/settings/general": null,

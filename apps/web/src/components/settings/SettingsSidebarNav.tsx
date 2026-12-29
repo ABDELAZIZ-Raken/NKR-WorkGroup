@@ -30,13 +30,17 @@ import {
   Settings2Icon,
   ShieldCheckIcon,
   SmartphoneIcon,
+  SlidersHorizontalIcon,
+  StarIcon,
   WrenchIcon,
   XIcon,
 } from "lucide-react";
 import { resolveEventKeys } from "@t3tools/shared/keybindings";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
+import * as Schema from "effect/Schema";
 
+import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Kbd } from "../ui/kbd";
@@ -57,6 +61,7 @@ import {
   settingsNavGroups,
   SETTINGS_NAV_LABELS,
   SETTINGS_SECTION_LABELS,
+  SIMPLE_SETTINGS_NAV_GROUPS,
   type SettingsPath,
   type SettingsSearchItem,
 } from "./settingsSearch";
@@ -93,6 +98,7 @@ const T3ConnectSidebarAvatar = lazy(() =>
 const SETTINGS_SECTION_ICONS: Readonly<
   Record<SettingsPath, ComponentType<{ className?: string }>>
 > = {
+  "/settings/essentials": StarIcon,
   "/settings/general": Settings2Icon,
   "/settings/diagnostics": WrenchIcon,
   "/settings/voice": MicIcon,
@@ -117,6 +123,8 @@ const SETTINGS_SECTION_ICONS: Readonly<
   "/settings/about": InfoIcon,
   "/settings/archived": ArchiveIcon,
 };
+
+export const ALL_SETTINGS_KEY = "nkr:settings:all";
 
 // Detail pages without a nav entry highlight the page that links to them.
 const SETTINGS_DETAIL_PAGE_PARENTS: Readonly<Record<string, SettingsPath>> = {
@@ -148,7 +156,13 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   const [compactSearchOpen, setCompactSearchOpen] = useState(false);
   const [activeResultIndex, setActiveResultIndex] = useState(0);
   const searchableItems = useAvailableSettingsSearchItems();
-  const navGroups = settingsNavGroups(useHasSecretProvidersEnvironment());
+  const allNavGroups = settingsNavGroups(useHasSecretProvidersEnvironment());
+  const [showAll, setShowAll] = useLocalStorage(ALL_SETTINGS_KEY, false, Schema.Boolean);
+  // A page reached by search or a link still shows where it sits in the full menu.
+  const onSimplePage = SIMPLE_SETTINGS_NAV_GROUPS.some((group) =>
+    group.paths.some((path) => activePath === path || activePath.startsWith(`${path}/`)),
+  );
+  const navGroups = showAll || !onSimplePage ? allNavGroups : SIMPLE_SETTINGS_NAV_GROUPS;
   const results = searchSettings(query, searchableItems, m);
   const isSearching = query.trim().length > 0;
   const hasResults = results.length > 0;
@@ -440,6 +454,26 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                     </div>
                   ))}
                 </div>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => {
+                        const showing = navGroups === allNavGroups;
+                        setShowAll(!showing);
+                        if (showing && !onSimplePage) handleSectionClick("/settings/essentials");
+                      }}
+                    >
+                      <SlidersHorizontalIcon />
+                      <span className={cn("truncate", !compactSearchOpen && "max-md:sr-only")}>
+                        {navGroups === allNavGroups ? (
+                          <T>Moins de réglages</T>
+                        ) : (
+                          <T>Tous les réglages</T>
+                        )}
+                      </span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
               </div>
             )}
           </div>

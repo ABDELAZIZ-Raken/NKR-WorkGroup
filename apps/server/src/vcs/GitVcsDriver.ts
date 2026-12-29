@@ -2291,6 +2291,37 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
         cwd: input.cwd,
         args: ["ls-files", "--cached", `--with-tree=${commitOid}`, "-z", "--", ...scope],
       });
+      // NKR: Git for Windows lists the files behind a folder link as the repository's own, so
+      // restoring would delete or rewrite the originals. Nothing has been changed yet: refuse.
+      if (hostPlatform === "win32") {
+        const folders = new Set<string>();
+        for (const entry of tracked.stdout.split("\0")) {
+          let folder = path.dirname(entry);
+          while (folder !== "." && folder !== ".." && !folders.has(folder)) {
+            folders.add(folder);
+            folder = path.dirname(folder);
+          }
+        }
+        const links = yield* Effect.forEach(
+          folders,
+          (folder) =>
+            fileSystem.readLink(path.join(input.cwd, folder)).pipe(
+              Effect.as([folder]),
+              Effect.orElseSucceed((): string[] => []),
+            ),
+          { concurrency: 32 },
+        );
+        const link = links.flat()[0];
+        if (link !== undefined) {
+          return yield* new VcsProcessExitError({
+            operation,
+            command: "git restore",
+            cwd: input.cwd,
+            exitCode: 0,
+            detail: `${link} is a link to another folder. Remove the link, then try again.`,
+          });
+        }
+      }
       const sparseConfig =
         tracked.stdout.length > 0
           ? yield* execute({

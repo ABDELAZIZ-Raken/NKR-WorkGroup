@@ -322,6 +322,15 @@ export const WorkflowAnswerInput = Schema.Struct({
   reason: Schema.optional(Schema.String),
 });
 
+/** Starts a run of a registered workflow; the same `idempotencyKey` returns the same run. */
+export const WorkflowStartInput = Schema.Struct({
+  workflow: Schema.String,
+  input: Schema.Json,
+  idempotencyKey: Schema.String,
+});
+
+export const WorkflowStartResult = Schema.Struct({ runId: Schema.String });
+
 export const WorkflowRunResumeInput = Schema.Struct({ runId: Schema.String });
 
 export const WorkflowRunCancelInput = Schema.Struct({

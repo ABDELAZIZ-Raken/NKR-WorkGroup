@@ -404,14 +404,8 @@ function EventRouter({
       if (handledBootstrapThreadIdRef.current === payload.bootstrapThreadId) {
         return;
       }
-      await navigate({
-        to: "/$environmentId/$threadId",
-        params: {
-          environmentId: payload.environment.environmentId,
-          threadId: payload.bootstrapThreadId,
-        },
-        replace: true,
-      });
+      // NKR WorkGroup: the app opens on the Conseil, not on the server's bootstrap thread.
+      await navigate({ to: "/conseil", replace: true });
       handledBootstrapThreadIdRef.current = payload.bootstrapThreadId;
     })().catch(() => undefined);
   });

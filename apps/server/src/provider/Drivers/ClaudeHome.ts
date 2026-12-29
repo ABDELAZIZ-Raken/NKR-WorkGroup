@@ -74,7 +74,10 @@ export const mergeClaudeProcessEnvironment = Effect.fn("mergeClaudeProcessEnviro
 ) {
   const baseEnvironment: NodeJS.ProcessEnv = {
     ...hostEnvironment,
-    CLAUDE_CODE_ENTRYPOINT: "t3-code",
+    // NKR: the SDK's own label. Claude's desktop app lists sessions with a label it does not know
+    // among the person's own conversations; the app is named in the variable made for that.
+    CLAUDE_CODE_ENTRYPOINT: "sdk-ts",
+    CLAUDE_AGENT_SDK_CLIENT_APP: "nkr-workgroup",
   };
   for (const name of CLAUDE_HOST_SESSION_VARIABLES) delete baseEnvironment[name];
   // The desktop runs the server as Node through Electron. Commands Claude runs inherit its env, so

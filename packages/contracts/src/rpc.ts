@@ -44,6 +44,13 @@ import {
   ChatGptHandoffState,
 } from "./providerSetup.ts";
 import * as Schema from "effect/Schema";
+import {
+  ProjectCare,
+  ProjectCareError,
+  ProjectCareInput,
+  ProjectSavedVersion,
+  ProjectSaveVersionInput,
+} from "./projectCare.ts";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as RpcMiddleware from "effect/rpc/RpcMiddleware";
@@ -151,6 +158,10 @@ import {
 import {
   OrchestrationGetFullThreadDiffError,
   OrchestrationGetTurnDiffError,
+  OrchestrationGetTurnUndoInput,
+  OrchestrationTurnUndo,
+  OrchestrationUndoTurnError,
+  OrchestrationUndoTurnInput,
 } from "./checkpointDiff.ts";
 import {
   WorktreeSetupCancelInput,
@@ -440,6 +451,8 @@ import {
 } from "./settings.ts";
 import {
   WorkflowAnswerInput,
+  WorkflowStartInput,
+  WorkflowStartResult,
   WorkflowRequestError,
   WorkflowDefinitionChangeResult,
   WorkflowDefinitionDeleteInput,
@@ -564,6 +577,8 @@ export const WS_METHODS = {
   vcsCreateRef: "vcs.createRef",
   vcsSwitchRef: "vcs.switchRef",
   vcsInit: "vcs.init",
+  projectCareGet: "projectCare.get",
+  projectCareSave: "projectCare.save",
 
   gitRunStackedAction: "git.runStackedAction",
   gitResolvePullRequest: "git.resolvePullRequest",
@@ -666,6 +681,7 @@ export const WS_METHODS = {
   workflowsGet: "workflows.get",
   workflowsAbout: "workflows.about",
   workflowsAnswer: "workflows.answer",
+  workflowsStart: "workflows.start",
   workflowsResume: "workflows.resume",
   workflowsCancel: "workflows.cancel",
   workflowsGetDefinition: "workflows.getDefinition",
@@ -2022,6 +2038,18 @@ const WsVcsInitRpc = Rpc.make(WS_METHODS.vcsInit, {
   error: Schema.Union([VcsError, EnvironmentAuthorizationError]),
 });
 
+const WsProjectCareGetRpc = Rpc.make(WS_METHODS.projectCareGet, {
+  payload: ProjectCareInput,
+  success: ProjectCare,
+  error: Schema.Union([ProjectCareError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectCareSaveRpc = Rpc.make(WS_METHODS.projectCareSave, {
+  payload: ProjectSaveVersionInput,
+  success: ProjectSavedVersion,
+  error: Schema.Union([ProjectCareError, EnvironmentAuthorizationError]),
+});
+
 const WsReviewGetBranchCommitsRpc = Rpc.make(WS_METHODS.reviewGetBranchCommits, {
   payload: ReviewBranchCommitsInput,
   success: ReviewBranchCommitsResult,
@@ -2227,6 +2255,18 @@ const WsOrchestrationV2GetTurnDiffRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.get
   payload: OrchestrationV2RpcSchemas.getTurnDiff.input,
   success: OrchestrationV2RpcSchemas.getTurnDiff.output,
   error: Schema.Union([OrchestrationGetTurnDiffError, EnvironmentAuthorizationError]),
+});
+
+const WsOrchestrationV2GetTurnUndoRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.getTurnUndo, {
+  payload: OrchestrationGetTurnUndoInput,
+  success: OrchestrationTurnUndo,
+  error: Schema.Union([OrchestrationUndoTurnError, EnvironmentAuthorizationError]),
+});
+
+const WsOrchestrationV2UndoTurnRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.undoTurn, {
+  payload: OrchestrationUndoTurnInput,
+  success: OrchestrationTurnUndo,
+  error: Schema.Union([OrchestrationUndoTurnError, EnvironmentAuthorizationError]),
 });
 
 const WsOrchestrationV2GetFullThreadDiffRpc = Rpc.make(
@@ -2465,6 +2505,12 @@ const WsWorkflowsAnswerRpc = Rpc.make(WS_METHODS.workflowsAnswer, {
   error: Schema.Union([WorkflowRequestError, EnvironmentAuthorizationError]),
 });
 
+const WsWorkflowsStartRpc = Rpc.make(WS_METHODS.workflowsStart, {
+  payload: WorkflowStartInput,
+  success: WorkflowStartResult,
+  error: Schema.Union([WorkflowRequestError, EnvironmentAuthorizationError]),
+});
+
 const WsWorkflowsResumeRpc = Rpc.make(WS_METHODS.workflowsResume, {
   payload: WorkflowRunResumeInput,
   error: Schema.Union([WorkflowRequestError, EnvironmentAuthorizationError]),
@@ -2679,6 +2725,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsGetRpc,
   WsWorkflowsAboutRpc,
   WsWorkflowsAnswerRpc,
+  WsWorkflowsStartRpc,
   WsWorkflowsResumeRpc,
   WsWorkflowsCancelRpc,
   WsWorkflowsGetDefinitionRpc,
@@ -2793,6 +2840,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsVcsCreateRefRpc,
   WsVcsSwitchRefRpc,
   WsVcsInitRpc,
+  WsProjectCareGetRpc,
+  WsProjectCareSaveRpc,
   WsReviewGetBranchCommitsRpc,
   WsReviewGetDiffPreviewRpc,
   WsReviewGetDiffFileContentsRpc,
@@ -2838,6 +2887,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2ForceStopThreadRpc,
   WsOrchestrationV2GetTurnItemRpc,
   WsOrchestrationV2GetTurnDiffRpc,
+  WsOrchestrationV2GetTurnUndoRpc,
+  WsOrchestrationV2UndoTurnRpc,
   WsOrchestrationV2GetFullThreadDiffRpc,
   WsOrchestrationV2SearchThreadsRpc,
   WsOrchestrationV2SearchThreadRpc,

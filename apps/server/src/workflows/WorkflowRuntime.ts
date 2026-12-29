@@ -38,6 +38,7 @@ import { engineTag, text, type WorkflowDefinition } from "./workflow.ts";
 import type * as WorkflowEngine from "./WorkflowEngine.ts";
 import * as WorkflowAgentThreads from "./WorkflowAgentThreads.ts";
 import * as WorkflowForge from "./WorkflowForge.ts";
+import { seedNkrWorkflows } from "./nkrBundledWorkflows.ts";
 import * as Workflows from "./Workflows.ts";
 
 /** A folder of definition files, or one file, in place of the folder in the T3 home. */
@@ -987,6 +988,13 @@ export const layer = Layer.effectContext(
     const sql = yield* SqlClient.SqlClient;
     const settings = yield* ServerSettings.ServerSettingsService;
     const where = Option.getOrElse(override, () => config.workflowsDir);
+    if (Option.isNone(override)) {
+      yield* seedNkrWorkflows(where).pipe(
+        Effect.catchCause((cause) =>
+          Effect.logWarning("Could not install the NKR Conseil workflow", { cause }),
+        ),
+      );
+    }
     const changes = yield* settings.subscribeChanges;
     const gated = yield* gate(
       make(

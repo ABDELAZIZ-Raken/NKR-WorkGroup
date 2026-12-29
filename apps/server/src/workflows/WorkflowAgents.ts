@@ -48,6 +48,9 @@ export const AgentTurn = Schema.Struct({
 });
 export type AgentTurn = typeof AgentTurn.Type;
 
+/** The `detail` of a turn that failed because the subscription's usage ran out. */
+export const USAGE_LIMIT = "usage limit";
+
 export const AgentResult = Schema.Struct({
   /**
    * How the turn ended. `stopped` is someone ending it on purpose, which is not a reason to try

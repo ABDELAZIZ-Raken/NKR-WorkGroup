@@ -26,6 +26,7 @@ import {
   type AgentModel,
   AgentResult,
   AgentTurn,
+  USAGE_LIMIT,
   WorkflowAgents,
 } from "./WorkflowAgents.ts";
 import * as WorkflowStore from "./WorkflowStore.ts";
@@ -362,6 +363,13 @@ const attempt = Effect.fn("workflow.agent")(function* <A, I>(
       ),
     );
 
+  // A named branch can only be checked out once, so another thread could never start on it.
+  const ownBranch =
+    options.workspace?.type === "worktree" && options.workspace.branch !== undefined;
+  // The thread the next round goes on in, instead of starting over: its work so far is there.
+  let cut: AgentThread | undefined;
+  const threadToGoOnIn = (turn: AgentTurn, limited: boolean) =>
+    turn.failed === undefined && (limited || ownBranch) ? threadOf(turn) : undefined;
   for (let round = 0; ; round++) {
     let turn = yield* journaled(
       run,
@@ -370,7 +378,13 @@ const attempt = Effect.fn("workflow.agent")(function* <A, I>(
       AgentTurn,
       Effect.andThen(
         run.store.stepStarted(run.runId, name, "agent"),
-        start(`${round}`, options.brief, options.thread),
+        cut === undefined
+          ? start(`${round}`, options.brief, options.thread)
+          : start(
+              `${round}`,
+              `Your last turn was cut short. Look at what is already done, then finish the job from there. The job:\n\n${options.brief}`,
+              cut,
+            ),
       ),
     );
     // Counted from the step's first turn, so corrections do not buy more time.
@@ -378,11 +392,13 @@ const attempt = Effect.fn("workflow.agent")(function* <A, I>(
     let problem = turn.failed === undefined ? "" : `the agent could not be started: ${turn.failed}`;
     let stopped = false;
     let died = false;
+    let limited = false;
     for (let correction = 0; turn.failed === undefined; correction++) {
       const result = yield* ended(turn, startedAt, round, correction);
       if (result.ending !== "completed") {
         stopped = result.ending === "stopped";
         died = result.ending === "failed";
+        limited = died && result.detail === USAGE_LIMIT;
         problem = `the agent's turn was ${stopped ? "stopped" : "cut short"}: ${result.detail}`;
         break;
       }
@@ -447,9 +463,9 @@ const attempt = Effect.fn("workflow.agent")(function* <A, I>(
     }
     // A turn that died is not the job's fault the first time: once more, on a thread of its own,
     // or on the same thread for a step that continues one, since only that thread has its project.
-    // Anything else is not tried again behind a person's back: one they stopped, one that never
-    // started, or one that did its work and would not give its result, which may have acted.
-    if (round % 2 === 0 && died && !lingers) continue;
+    // Anything else waits for a person: it may have acted, or a usage limit would cut it short too.
+    cut = threadToGoOnIn(turn, limited);
+    if (round % 2 === 0 && died && !lingers && !limited) continue;
     if (onFailure === "return") {
       yield* journaled(
         run,
@@ -477,8 +493,9 @@ const attempt = Effect.fn("workflow.agent")(function* <A, I>(
       Effect.flatMap(run.store.mark(run.runId, `${name}/pause/${round}`), (arrivals) =>
         arrivals > 1 ? Effect.void : Effect.fail(problem),
       ),
-      // Resuming starts the agent's job again from the top, which is a person's call.
-      true,
+      // Resuming starts the agent's job again from the top, which is a person's call. After a
+      // usage limit it only goes on, so the workflow's own `resumeAfter` may do it.
+      !limited,
     );
   }
 });

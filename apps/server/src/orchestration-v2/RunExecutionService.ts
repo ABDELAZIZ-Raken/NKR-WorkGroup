@@ -1121,6 +1121,20 @@ export const layer: Layer.Layer<
                 ),
           ),
         );
+      // A worktree restores whole checkpoints; only the project folder itself needs this.
+      if (input.appThread.worktreePath !== null) return;
+      yield* checkpointService
+        .captureTurnStart({ scope: input.checkpointScope, ordinalWithinScope: input.run.ordinal })
+        .pipe(
+          Effect.catchCause((cause) =>
+            Cause.hasInterruptsOnly(cause)
+              ? Effect.interrupt
+              : Effect.logWarning("turn start snapshot failed; this turn cannot be undone", {
+                  runId: input.run.id,
+                  cause,
+                }),
+          ),
+        );
     });
 
     return RunExecutionServiceV2.of({

@@ -442,6 +442,13 @@ const control = [
       ),
   ),
   /** Gives the job to a second agent when the first one fails, and says how it went. */
+  workflow("branched", { version: 1, payload: Schema.Struct({}) }, () =>
+    agent("code", {
+      brief: "Fix it.",
+      project: "p1",
+      workspace: { type: "worktree", baseRef: "main", branch: "fix/it" },
+    }),
+  ),
   workflow(
     "fallback",
     {
@@ -1736,6 +1743,55 @@ it.effect(
         }),
       );
     }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
+);
+
+it.effect("an agent on a branch of its own is always resumed in the thread that has it", () =>
+  Effect.gen(function* () {
+    const { boot, agents } = yield* harness();
+    yield* boot(
+      Effect.gen(function* () {
+        const workflows = yield* Workflows.Workflows;
+        const { runId } = yield* workflows.start("branched", {}, { idempotencyKey: "own" });
+        yield* agents.started(runId, "code/0");
+        yield* agents.end(runId, "code/0", { ending: "stopped", detail: "interrupted" });
+        const paused = yield* workflows.waitFor(runId, status("paused"));
+        assert.isNull(paused.resumesAt);
+        yield* workflows.resume(runId);
+        const next = yield* agents.started(runId, "code/1");
+        assert.equal(next.thread, "thread-1");
+        assert.include(next.prompt, "Fix it.");
+        yield* agents.end(runId, "code/1", { reply: "done" });
+        yield* workflows.waitFor(runId, status("completed"));
+      }),
+    );
+  }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
+);
+
+it.effect("an agent cut short by a usage limit goes on in its thread, by itself", () =>
+  Effect.gen(function* () {
+    const { boot, agents } = yield* harness();
+    yield* boot(
+      Effect.gen(function* () {
+        const workflows = yield* Workflows.Workflows;
+        const { runId } = yield* workflows.start(
+          "fix",
+          { project: "p1" },
+          { idempotencyKey: "limit" },
+        );
+        yield* agents.started(runId, "write/0");
+        yield* agents.end(runId, "write/0", { ending: "failed", detail: "usage limit" });
+        const paused = yield* workflows.waitFor(runId, status("paused"));
+        assert.include(paused.detail ?? "", "usage limit");
+        assert.isNotNull(paused.resumesAt);
+        yield* workflows.resume(runId);
+        const next = yield* agents.started(runId, "write/1");
+        assert.equal(next.thread, "thread-1");
+        assert.include(next.prompt, "finish the job from there");
+        yield* agents.end(runId, "write/1", { output: { branch: "fix/1" } });
+        yield* workflows.waitFor(runId, (run) => run.detail === "merge");
+      }),
+    );
+  }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
 );
 
 it.effect(

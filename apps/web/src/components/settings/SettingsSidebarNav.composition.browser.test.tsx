@@ -5,8 +5,12 @@ import { dismissContextMenu, showContextMenuFallback } from "../../contextMenuFa
 import { act, render } from "../../../test/render";
 import { AppRouteModal } from "../AppRouteModal";
 import { SidebarProvider } from "../ui/sidebar";
-import { SettingsSidebarNav } from "./SettingsSidebarNav";
-import { settingsNavGroups, SETTINGS_SECTION_LABELS } from "./settingsSearch";
+import { ALL_SETTINGS_KEY, SettingsSidebarNav } from "./SettingsSidebarNav";
+import {
+  settingsNavGroups,
+  SETTINGS_SECTION_LABELS,
+  SIMPLE_SETTINGS_NAV_GROUPS,
+} from "./settingsSearch";
 
 vi.mock("./useAvailableSettingsSearchItems", () => ({
   useAvailableSettingsSearchItems: () => [
@@ -172,4 +176,24 @@ it.each([1280, 390])("names each group by a heading outside it at %ipx wide", as
     expect(heading?.tagName, `the group starting at ${first} has no heading`).toBe("H3");
   }
   expect(page.getByRole("tree").query()).toBeNull();
+});
+
+it("starts with the short menu, and a click shows every section and back", async () => {
+  await page.viewport(1280, 800);
+  localStorage.removeItem(ALL_SETTINGS_KEY);
+  await using screen = await render(
+    <SidebarProvider defaultOpen>
+      <SettingsSidebarNav pathname="/settings/essentials" />
+    </SidebarProvider>,
+    { router: "/settings/essentials" },
+  );
+  const sections = () => document.querySelectorAll("[data-settings-section]").length;
+  expect(sections()).toBe(SIMPLE_SETTINGS_NAV_GROUPS[0]!.paths.length);
+
+  await userEvent.click(page.getByRole("button", { name: "Tous les réglages" }));
+  expect(sections()).toBe(settingsNavGroups(false).flatMap((group) => group.paths).length);
+
+  await userEvent.click(page.getByRole("button", { name: "Moins de réglages" }));
+  expect(sections()).toBe(SIMPLE_SETTINGS_NAV_GROUPS[0]!.paths.length);
+  expect(screen.router?.state.location.pathname).toBe("/settings/essentials");
 });

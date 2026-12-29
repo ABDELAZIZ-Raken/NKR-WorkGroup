@@ -1,3 +1,5 @@
+// @effect-diagnostics nodeBuiltinImport:off
+import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -3615,4 +3617,33 @@ it.effect("git metrics count fsync fallback and transient retry subprocesses sep
     Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
     Effect.provideService(Metric.MetricRegistry, new Map()),
   ),
+);
+
+it.effect.skipIf(HostProcess.Platform.defaultValue() !== "win32")(
+  "restore refuses to delete the files behind a folder link",
+  () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const driver = yield* GitVcsDriver.makeVcsDriverShape();
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "nkr-restore-link-" });
+      const outside = yield* fileSystem.makeTempDirectoryScoped({ prefix: "nkr-restore-out-" });
+      const checkpointRef = CheckpointRef.make("refs/t3/checkpoints/folder-link");
+      const git = (args: ReadonlyArray<string>) =>
+        driver.execute({ operation: "GitVcsDriver.test.folderLink", cwd, args });
+      yield* git(["init"]);
+      yield* fileSystem.writeFileString(path.join(cwd, "a.txt"), "a\n");
+      yield* driver.checkpoints.captureCheckpoint({ cwd, checkpointRef });
+      const original = path.join(outside, "photo.txt");
+      yield* fileSystem.writeFileString(original, "kept\n");
+      // A junction, which Git for Windows follows; it stores other links as links.
+      NodeFS.symlinkSync(outside, path.join(cwd, "link"), "junction");
+      yield* git(["add", "--all"]);
+      yield* driver.checkpoints.restoreCheckpoint({ cwd, checkpointRef }).pipe(Effect.exit);
+      assert.strictEqual(yield* fileSystem.readFileString(original), "kept\n");
+      const refused = yield* driver.checkpoints
+        .restoreCheckpoint({ cwd, checkpointRef })
+        .pipe(Effect.flip);
+      assert.include(refused.message, "link");
+    }).pipe(Effect.scoped, Effect.provide(layerGitContract)),
 );
